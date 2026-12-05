@@ -1,6 +1,6 @@
 # My website
 
-[![CI](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml?query=branch%3Amain) [![Continuous Delivery](https://github.com/simonerigoni/my_website/actions/workflows/cd.yml/badge.svg?branch=main)](https://github.com/simonerigoni/my_website/actions/workflows/cd.yml?query=branch%3Amain) [![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)](LICENSE.md) [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit) [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://renovatebot.com)
+[![Continuous Integration](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml?query=branch%3Amain) [![Continuous Delivery](https://github.com/simonerigoni/my_website/actions/workflows/cd.yml/badge.svg?branch=main)](https://github.com/simonerigoni/my_website/actions/workflows/cd.yml?query=branch%3Amain) [![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)](LICENSE.md) [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit) [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://renovatebot.com)
 
 ## Introduction
 
