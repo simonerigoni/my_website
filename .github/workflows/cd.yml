@@ -1,0 +1,50 @@
+# Deploy the static hello world site in site/ to GitHub Pages.
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Do not use group: pages here. The reusable deploy-pages job already
+# uses that group (cancel-in-progress: false). Sharing the same group
+# between the caller workflow and the called job can stall or cancel
+# the run. To serialize the build job as well, use a different group,
+# for example ${{ github.workflow }}.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    # The reusable workflow declares top-level contents: read, which the
+    # caller must grant. Without it the run fails at startup with
+    # contents: none. pages and id-token are required to deploy.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: simonerigoni/github/.github/workflows/cd.yml@7b7b4a8a6bfc5c676e58119d083bd1bf43a4dcb9 # v1.5
+    with:
+      pages: true
