@@ -1,5 +1,5 @@
 # Deploy the static hello world site in site/ to GitHub Pages.
-name: CD
+name: Continuous Delivery
 
 on:
   push:
