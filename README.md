@@ -8,6 +8,17 @@ A hello world personal website used to test the GitHub Pages setup before publis
 
 The site is served with GitHub Pages at [https://simonerigoni.github.io/my_website/](https://simonerigoni.github.io/my_website/).
 
+## Preview locally
+
+Pages are folder-based, so serve them over HTTP rather than opening the files directly. From this folder:
+
+```sh
+cd site
+python3 -m http.server 8000      # or: python -m http.server 8000
+```
+
+Then open <http://127.0.0.1:8000/>.
+
 ## List of activities
 
 In the [TODO.md](TODO.md) file you can find the list of tasks and ongoing activities.
