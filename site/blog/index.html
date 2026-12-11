@@ -1,0 +1,93 @@
+---
+layout: default
+title: "Blog – Simone Rigoni"
+description: "Articles by Simone Rigoni on data engineering, dbt, DuckDB, Azure Durable Functions, Docker, GitHub pixel art, linear programming and image classification with PyTorch, with code. Also on Medium; Italian translations on Blogspot."
+canonical: "https://www.simonerigoni.net/blog/"
+jsonld: jsonld/blog.html
+---
+    <section class="page-head"><div class="wrap">
+      <p class="kicker">Blog</p>
+      <h1>Writing on data engineering and software</h1>
+      <p class="lede">Hands-on write-ups of small projects, with the code.</p>
+    </div></section>
+    <section class="section"><div class="wrap">
+      <div class="section-head"><h2>Articles</h2></div>
+      <div class="cards two">
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-draw-pixel-art-on-the-github-contribution-graph-1.webp' | relative_url }}" alt="" width="689" height="189" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-12-02">2 December 2026</time><span>5 min read</span></p>
+            <h3><a href="{{ '/blog/lets-draw-pixel-art-on-the-github-contribution-graph/' | relative_url }}">Let’s draw pixel art on the GitHub contribution graph</a></h3>
+            <p>A small Python tool that uses the GitHub contribution graph to draw pixel art: you design the artwork, and the tool creates empty, backdated commits so that each pixel shows up as a green square on the right day. It comes with a command line interface and a small Tkinter editor.</p>
+            <ul class="tags" aria-label="Tags"><li>GitHub</li><li>Git</li><li>Python</li><li>Tkinter</li><li>Pixel art</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/hello-world-from-dbt-2.webp' | relative_url }}" alt="" width="1024" height="267" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-11-23">23 November 2026</time><span>6 min read</span></p>
+            <h3><a href="{{ '/blog/hello-world-from-dbt/' | relative_url }}">Hello World from dbt</a></h3>
+            <p>A small Hello World that shows how dbt and DuckDB work together: from a couple of made-up CSV files to bronze, silver and gold tables, with tests, documentation and a few other dbt features along the way.</p>
+            <ul class="tags" aria-label="Tags"><li>dbt</li><li>Python</li><li>DuckDB</li><li>Data engineering</li><li>Analytics</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-use-docker-compose-1.webp' | relative_url }}" alt="" width="828" height="393" loading="lazy" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2025-05-28">28 May 2025</time><span>2 min read</span></p>
+            <h3><a href="{{ '/blog/lets-use-docker-compose/' | relative_url }}">Let’s use Docker Compose</a></h3>
+            <p>A simple client-server application with two containers, a Flask server and a client that sends requests to it, wired together with Docker Compose services, networks and an injected environment variable.</p>
+            <ul class="tags" aria-label="Tags"><li>Docker Compose</li><li>Docker</li><li>Python</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb" src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-1.webp' | relative_url }}" alt="" width="698" height="547" loading="lazy" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2025-02-24">24 February 2025</time><span>6 min read</span></p>
+            <h3><a href="{{ '/blog/some-linear-programming-with-python-and-gurobi/' | relative_url }}">Some Linear Programming with Python and Gurobi</a></h3>
+            <p>Let’s use gurobipy to solve a simple product mix problem: how many budget and premium smartphones a small factory should produce weekly to maximize the profit, with the feasible region and isocost lines plotted.</p>
+            <ul class="tags" aria-label="Tags"><li>Linear programming</li><li>Python</li><li>Gurobi</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-1.webp' | relative_url }}" alt="" width="577" height="286" loading="lazy" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2024-01-20">20 January 2024</time><span>4 min read</span></p>
+            <h3><a href="{{ '/blog/python-azure-durable-function-fan-out-fan-in-pattern/' | relative_url }}">Python Azure Durable Function Fan out/fan in pattern</a></h3>
+            <p>Running multiple Azure Durable Functions concurrently and aggregating the results with the fan-out/fan-in pattern, counting the lines of the Wikipedia page of each programming language, serially and in parallel.</p>
+            <ul class="tags" aria-label="Tags"><li>Python</li><li>Azure Durable Functions</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-1.webp' | relative_url }}" alt="" width="825" height="147" loading="lazy" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2023-12-16">16 December 2023</time><span>3 min read</span></p>
+            <h3><a href="{{ '/blog/not-the-usual-python-azure-durable-function-first-example/' | relative_url }}">Not the usual Python Azure durable function first example</a></h3>
+            <p>A first Azure Durable Function in Python, slightly more complex than the documentation example: it counts the lines of the Wikipedia page of a searched programming language.</p>
+            <ul class="tags" aria-label="Tags"><li>Azure Durable Functions</li><li>Python</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb" src="{{ '/blog/img/do-you-know-this-flower-image-classifier-using-pytorch-1.webp' | relative_url }}" alt="" width="836" height="496" loading="lazy" decoding="async">
+          <div class="card-body">
+            <p class="meta"><time datetime="2020-04-06">6 April 2020</time><span>4 min read</span></p>
+            <h3><a href="{{ '/blog/do-you-know-this-flower-image-classifier-using-pytorch/' | relative_url }}">Do You know this Flower? Image Classifier using PyTorch</a></h3>
+            <p>A Udacity Data Scientist Nanodegree project that applies deep learning to train an image classifier to recognize different species of flowers, with a Dash application to upload an image and see its classification.</p>
+            <ul class="tags" aria-label="Tags"><li>PyTorch</li><li>Deep learning</li><li>Image classification</li></ul>
+          </div>
+        </article>
+      </div>
+    </div></section>
+    <section class="section alt"><div class="narrow">
+      <h2>More on Medium and Blogspot</h2>
+      <p>English articles are on <a href="https://medium.com/@simone-rigoni01">Medium</a>, with Italian translations on <a href="https://simonerigoni01.blogspot.com">Blogspot</a>. Recent articles that are not on this site yet:</p>
+      <ul class="link-list">
+        <li><a href="https://simone-rigoni01.medium.com/easy-examples-of-python-data-structures-bff423b497d0">Easy examples of Python data structures</a> <span class="note">· 19 February 2025</span></li>
+        <li><a href="https://simone-rigoni01.medium.com/malthusian-growth-model-with-python-95e68162b143">Malthusian growth model with Python</a> <span class="note">· 28 February 2024</span></li>
+        <li><a href="https://simone-rigoni01.medium.com/hello-world-from-docker-de3877eeb990">Hello World from Docker</a> <span class="note">· 12 November 2023</span></li>
+        <li><a href="https://simone-rigoni01.medium.com/pna-lbh-ernq-guvf-zrffntr-ad48d858a706">Pna lbh ernq guvf zrffntr?</a> <span class="note">· 23 July 2023</span></li>
+        <li><a href="https://simone-rigoni01.medium.com/t-sql-apply-operator-made-simple-e2587d1f3c21">T-SQL APPLY operator made simple</a> <span class="note">· 25 April 2023</span></li>
+        <li><a href="https://simone-rigoni01.medium.com/disaster-response-pipeline-with-figure-eight-a0addd696352">Disaster Response Pipeline with Figure Eight</a> <span class="note">· 9 February 2020</span></li>
+        <li><a href="https://medium.com/data-science/user-churn-prediction-using-spark-22ff8dafb5c">User churn prediction using Spark</a> <span class="note">· 19 October 2019</span></li>
+      </ul>
+    </div></section>

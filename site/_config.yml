@@ -1,0 +1,23 @@
+# Jekyll configuration for simonerigoni.net (GitHub Pages)
+title: Simone Rigoni
+
+# Used only for absolute SEO URLs that are written out in full in the pages
+# (canonical, Open Graph, JSON-LD, sitemap). Those always point at the custom domain.
+url: "https://www.simonerigoni.net"
+
+# Path the site is served from.
+#   "/my_website"  while the site is at https://simonerigoni.github.io/my_website/
+#   ""             once the custom domain www.simonerigoni.net is live
+baseurl: "/my_website"
+
+# Files that are not part of the published site
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - .gitignore
+  - vendor
+
+# GitHub Pages applies the "primer" theme by default, which copies its own
+# assets/css/style.css into the built site. Disable it: this site uses only css/styles.css.
+theme: null

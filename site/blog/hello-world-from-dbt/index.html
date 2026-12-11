@@ -1,0 +1,107 @@
+---
+layout: default
+title: "Hello World from dbt – Simone Rigoni"
+description: "A Hello World project with dbt, DuckDB and Python: bronze, silver and gold layers, an incremental model, Python models, tests, snapshots, docs and CI."
+canonical: "https://www.simonerigoni.net/blog/hello-world-from-dbt/"
+og_type: "article"
+og_image: "/img/og/hello-world-from-dbt.jpg"
+og_image_alt: "dbt doc lineage graph"
+jsonld: jsonld/blog-hello-world-from-dbt.html
+article_meta: article_meta/hello-world-from-dbt.html
+---
+    <header class="article-head"><div class="narrow">
+      <p class="breadcrumb"><a href="{{ '/' | relative_url }}">Home</a> / <a href="{{ '/blog/' | relative_url }}">Blog</a></p>
+      <h1>Hello World from dbt</h1>
+      <p class="subtitle">An easy example using dbt, DuckDB and Python</p>
+      <p class="meta"><time datetime="2026-11-23">23 November 2026</time><span>6 min read</span><span>By Simone Rigoni</span></p>
+      <ul class="tags" aria-label="Tags"><li>Python</li><li>DuckDB</li><li>Data engineering</li><li>Analytics</li><li>dbt</li></ul>
+    </div></header>
+    <article class="narrow prose">
+<figure><img src="{{ '/blog/img/hello-world-from-dbt-1.webp' | relative_url }}" alt="dbt doc lineage graph" width="1024" height="435" decoding="async"><figcaption>dbt doc lineage graph</figcaption></figure><p><a href="https://www.getdbt.com/">dbt</a> is a tool for transforming data with SQL (and also with Python). You write models, tests and documentation as code, and dbt takes care of the order of execution, the lineage and a lot of the usual boilerplate of an analytics pipeline.</p><p><a href="https://duckdb.org/">DuckDB</a> is an in-process analytical database. In other words it runs inside your process, with no server to install, and it can read CSV files directly.</p><p>I have decided to build a small Hello World to show how the two work together: a local dbt project that uses DuckDB to go from a couple of made-up CSV files to gold tables, with tests, documentation and a few other dbt features along the way. Let’s dive right in.</p><h2>The project</h2><p>The data lives in two CSV files, data/raw_customers.csv and data/raw_orders.csv. The orders are from 2026. They are declared as dbt <a href="https://docs.getdbt.com/docs/build/sources">sources</a> and DuckDB reads them directly from the files, so there is no load step into a warehouse. A country_codes <a href="https://docs.getdbt.com/docs/build/seeds">seed</a> adds the country code and the region of each country.</p><p>The models follow a simple bronze / silver / gold layout:</p><ul><li>Bronze: bronze_customers and bronze_orders, views over the raw files</li><li>Silver: silver_orders, an <a href="https://docs.getdbt.com/docs/build/incremental-models">incremental model</a> that keeps only the completed orders, casts the types and joins the customers</li><li>Gold: gold_revenue_by_country: a SQL table with an enforced <a href="https://docs.getdbt.com/docs/mesh/govern/model-contracts">contract</a> (orders, revenue and average order value per country)<br>gold_customer_segments: a <a href="https://docs.getdbt.com/docs/build/python-models">dbt Python model</a> that labels customers as high, medium or low by revenue<br>gold_customer_cohorts: a dbt Python model that groups customers by the month of their first completed order and computes monthly active customers and retention</li></ul><p>Both Python models run inside DuckDB, without <a href="https://pandas.pydata.org/">pandas</a>.</p><figure><img src="{{ '/blog/img/hello-world-from-dbt-2.webp' | relative_url }}" alt="The dbt lineage graph drawn by dbt-hello-world lineage" width="1024" height="267" loading="lazy" decoding="async"><figcaption>The dbt lineage graph drawn by dbt-hello-world lineage</figcaption></figure><h2>How to run it</h2><p>The stack is <a href="https://www.python.org/">Python</a> 3.15, <a href="https://docs.astral.sh/uv/">uv</a>, <a href="https://docs.getdbt.com/">dbt-core</a> 1.12.7, <a href="https://docs.getdbt.com/docs/local/connect-data-platform/duckdb-setup">dbt-duckdb</a> 1.11.1 and DuckDB. From the root of the repository:</p><pre><code>uv sync
+uv run dbt-hello-world run</code></pre><p>run executes dbt through its Python API (<a href="https://docs.getdbt.com/reference/programmatic-invocations">dbtRunner</a>) and prints the gold tables. The other commands of the dbt-hello-world CLI are:</p><pre><code>uv run dbt-hello-world generate
+uv run dbt-hello-world lineage
+uv run dbt-hello-world docs
+uv run dbt-hello-world all</code></pre><p>lineage draws images/dbt-dag.png and images/dbt-dag.json. docs builds the static dbt docs and opens them in the browser. generate writes random data to the gitignored temp/data folder, so the sample files are not overwritten. all runs generate and then runs dbt on the new data.</p><p>The generated data is handy when you want bigger cohort tables or to see how the pipeline behaves at scale. run --data temp/data points the sources at that folder through the DBT_HELLO_WORLD_DATA environment variable (by default ../data, the committed samples), and it also gives the folder its own DuckDB file through DBT_HELLO_WORLD_DATABASE, so the sample data and the generated data never mix. Bronze reads the new CSV files and silver, gold and the Python models follow as usual. After regenerating, add --full-refresh, so the incremental model starts from scratch:</p><pre><code>uv run dbt-hello-world generate
+uv run dbt-hello-world run --data temp/data --full-refresh</code></pre><p>all does exactly this in one go. With plain dbt it works the same way: just set DBT_HELLO_WORLD_DATA before running it.</p><p>If you prefer to call dbt yourself, from the dbt_project folder:</p><pre><code>uv run dbt deps &amp;&amp; uv run dbt build</code></pre><p>dbt build finishes with PASS=46 (TOTAL=47).</p><h2>Bronze</h2><p>The bronze layer is just the raw rows, _loaded_at included. They are views, so they always show the current content of the files. This is bronze_customers:</p><pre>{% raw %}<code>-- Bronze: raw customers as read from the source
+select * from {{ source('raw', 'raw_customers') }}</code>{% endraw %}</pre><p>bronze_orders is the same idea, over the raw_orders source.</p><p>The sources use DuckDB’s external_location to point at ../data/{name}.csv. Every file has a _loaded_at column, which is used by <a href="https://docs.getdbt.com/docs/deploy/source-freshness">source freshness</a>. The sample data was loaded in early 2026, so the freshness check warns that it is stale. That is expected: it is a Hello World, not a live pipeline.</p><h2>Silver</h2><p>silver_orders keeps one row per completed order: the cancelled ones are filtered out, order_date and amount are cast to proper types, and the customer name and country are joined from bronze_customers. _loaded_at is dropped, it only matters for the raw data.</p><p>It is an incremental model with order_id as unique key: after the first run it only processes the orders from the latest loaded date onwards.</p><pre>{% raw %}<code>-- Silver: completed orders with proper types, enriched with the customer.
+-- Incremental: after the first run, only the orders from the latest loaded date onwards
+-- are processed
+{{ config(materialized='incremental', unique_key='order_id') }}
+
+select
+    o.order_id,
+    cast(o.order_date as date) as order_date,
+    cast(o.amount as decimal(10, 2)) as amount,
+    c.customer_id,
+    c.customer_name,
+    c.country
+from {{ ref('bronze_orders') }} as o
+inner join {{ ref('bronze_customers') }} as c
+    on o.customer_id = c.customer_id
+where o.status = 'completed'
+{% if is_incremental() %}
+    and cast(o.order_date as date) &gt;= (select max(order_date) from {{ this }})
+{% endif %}</code>{% endraw %}</pre><h2>Gold</h2><p>gold_revenue_by_country is one row per country, with the number of orders, the revenue and the average order value, plus the country code and the region from the country_codes seed. It has an enforced contract, so the build fails if a column name or a data type changes.</p><p>The average order value is computed with a small safe_divide macro, which returns null instead of failing when the denominator is 0:</p><pre>{% raw %}<code>-- Gold: orders, revenue and average order value per country
+
+select
+    o.country,
+    c.country_code,
+    c.region,
+    count(*) as number_of_orders,
+    sum(o.amount) as revenue,
+    {{ safe_divide('sum(o.amount)', 'count(*)') }} as average_order_value
+from {{ ref('silver_orders') }} as o
+left join {{ ref('country_codes') }} as c
+    on o.country = c.country
+group by o.country, c.country_code, c.region
+order by revenue desc</code>{% endraw %}</pre><p>The other two gold models are Python models. With dbt-duckdb they run in the same DuckDB database, and dbt.ref returns a DuckDB relation, so there is no need for pandas.</p><p>gold_customer_segments is one row per customer with completed orders: number of orders, total revenue and a segment (high from 200 euros, medium from 100 and low below):</p><pre><code>"""Gold layer, a dbt Python model: total revenue and segment of each customer.
+
+dbt-duckdb runs it in the same DuckDB database and dbt.ref returns a DuckDB relation, so it
+needs no pandas.
+"""
+
+HIGH_REVENUE = 200
+MEDIUM_REVENUE = 100
+
+def model(dbt, session):
+    dbt.config(materialized="table")
+    orders = dbt.ref("silver_orders")
+    customers = orders.aggregate(
+        "customer_id, customer_name, country, count(*) as number_of_orders, sum(amount) as revenue",
+        "customer_id, customer_name, country",
+    )
+    return customers.project(
+        "customer_id, customer_name, country, number_of_orders, revenue, "
+        f"case when revenue &gt;= {HIGH_REVENUE} then 'high' "
+        f"when revenue &gt;= {MEDIUM_REVENUE} then 'medium' else 'low' end as segment"
+    ).order("revenue desc")</code></pre><p>gold_customer_cohorts groups customers by the month of their first completed order. For every following month it counts how many of them placed an order and the retention rate. Month 0 is that first month, so the retention rate is 1. Later months include the ones with no orders, with a retention rate of 0.</p><p>In the sample data the January cohort has 2 customers, and one of them orders again in March, so the month 2 retention is 0.5.</p><figure><img src="{{ '/blog/img/hello-world-from-dbt-3.webp' | relative_url }}" alt="output of dbt-hello-world run" width="1024" height="691" loading="lazy" decoding="async"><figcaption>output of dbt-hello-world run</figcaption></figure><h2>Tests and a few more dbt features</h2><p>This is a Hello World, but I wanted it to show more than just three models. The project also includes:</p><ul><li><a href="https://docs.getdbt.com/docs/build/data-tests">data tests</a>: unique, not_null, relationships and accepted_values</li><li>a custom generic test, is_positive</li><li>a singular test that checks that the gold revenue matches the sum of the silver amounts</li><li>a <a href="https://docs.getdbt.com/docs/build/unit-tests">unit test</a> on silver_orders, test_silver_orders_keeps_only_completed_orders, which checks that cancelled orders are filtered out and that the customer details are joined to the completed ones</li><li>a <a href="https://docs.getdbt.com/docs/build/snapshots">snapshot</a> of the customers (customers_snapshot), a slowly changing dimension type 2 that stores a new version every time a customer changes</li><li><a href="https://hub.getdbt.com/dbt-labs/dbt_utils/">dbt_utils</a> tests</li><li>source freshness</li><li>an <a href="https://docs.getdbt.com/docs/build/exposures">exposure</a>, revenue_dashboard: a made-up dashboard with the revenue per country, built on the gold layer</li><li>a <a href="https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl">semantic model</a> on the completed orders, with the metrics total_revenue and number_of_orders, plus a time spine that covers 2026</li><li><a href="https://docs.getdbt.com/docs/build/documentation">docs blocks</a></li><li>an <a href="https://docs.getdbt.com/docs/build/analyses">analysis</a> of the top customers by revenue (analyses/top_customers_by_revenue.sql). An analysis is compiled by dbt but never built: you can run the compiled SQL in target/compiled to see the result</li></ul><p>The custom generic test is short and does what the name says. By default it fails on values that are less than or equal to 0; with allow_zero=true it allows zeros:</p><pre>{% raw %}<code>{% test is_positive(model, column_name, allow_zero=false) %}
+
+    select {{ column_name }}
+    from {{ model }}
+    where {{ column_name }} {{ '&lt;' if allow_zero else '&lt;=' }} 0
+
+{% endtest %}</code>{% endraw %}</pre><p>You can browse the models, the tests and the lineage in the live dbt docs: <a href="https://simonerigoni.github.io/dbt_hello_world/">https://simonerigoni.github.io/dbt_hello_world/</a>.</p><figure><img src="{{ '/blog/img/hello-world-from-dbt-4.webp' | relative_url }}" alt="The live dbt docs" width="1024" height="497" loading="lazy" decoding="async"><figcaption>The live dbt docs</figcaption></figure><h2>Around the dbt project</h2><p>The dbt project is wrapped in a Python package, src/dbt_hello_world, built with uv in the src layout. That is what gives you the dbt-hello-world CLI I used above.</p><p>There is also a shared GitHub CI, plus a Docs workflow that deploys the dbt docs to GitHub Pages. The Python side is checked with <a href="https://docs.pytest.org/en/stable/">pytest</a> (39 tests, 99% coverage), <a href="https://pre-commit.com/">pre-commit</a>, <a href="https://docs.astral.sh/ruff/">ruff</a> and <a href="https://microsoft.github.io/pyright/">pyright</a>. The SQL is linted with <a href="https://www.sqlfluff.com/">SQLFluff</a> and the <a href="https://docs.sqlfluff.com/en/stable/configuration/templating/dbt.html">dbt templater</a>, and <a href="https://docs.renovatebot.com/">Renovate</a> keeps the dependencies up to date.</p><p>If you are interested in more stories about dbt or DuckDB just let me know.</p><h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="https://github.com/simonerigoni/dbt_hello_world">repository</a>, on my Medium you can find the same <a href="https://medium.com/@simone-rigoni01/hello-world-from-dbt-ec4c4315056c">story</a> and on my Blogspot you can find the same <a href="https://simonerigoni01.blogspot.com/">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p><p><em>Co-Authored by: Grok Bot</em></p>
+    </article>
+    <section class="more-reading" aria-labelledby="more-title"><div class="wrap">
+      <div class="section-head"><h2 id="more-title">More articles</h2><a href="{{ '/blog/' | relative_url }}">All articles &rarr;</a></div>
+      <div class="cards two">
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-draw-pixel-art-on-the-github-contribution-graph-1.webp' | relative_url }}" alt="" width="689" height="189" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-12-02">2 December 2026</time><span>5 min read</span></p>
+            <h3><a href="{{ '/blog/lets-draw-pixel-art-on-the-github-contribution-graph/' | relative_url }}">Let’s draw pixel art on the GitHub contribution graph</a></h3>
+            <p>A small Python tool that uses the GitHub contribution graph to draw pixel art: you design the artwork, and the tool creates empty, backdated commits so that each pixel shows up as a green square on the right day. It comes with a command line interface and a small Tkinter editor.</p>
+            <ul class="tags" aria-label="Tags"><li>GitHub</li><li>Git</li><li>Python</li><li>Tkinter</li><li>Pixel art</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-use-docker-compose-1.webp' | relative_url }}" alt="" width="828" height="393" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2025-05-28">28 May 2025</time><span>2 min read</span></p>
+            <h3><a href="{{ '/blog/lets-use-docker-compose/' | relative_url }}">Let’s use Docker Compose</a></h3>
+            <p>A simple client-server application with two containers, a Flask server and a client that sends requests to it, wired together with Docker Compose services, networks and an injected environment variable.</p>
+            <ul class="tags" aria-label="Tags"><li>Docker Compose</li><li>Docker</li><li>Python</li></ul>
+          </div>
+        </article>
+      </div>
+    </div></section>

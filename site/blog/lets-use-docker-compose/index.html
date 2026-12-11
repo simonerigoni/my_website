@@ -1,0 +1,119 @@
+---
+layout: default
+title: "Let’s use Docker Compose – Simone Rigoni"
+description: "A simple Flask client-server example with two containers, configured and started with Docker Compose."
+canonical: "https://www.simonerigoni.net/blog/lets-use-docker-compose/"
+og_type: "article"
+og_image: "/img/og/lets-use-docker-compose.jpg"
+og_image_alt: "Diagram: docker-compose.yml builds the server and client images, which run as containers"
+jsonld: jsonld/blog-lets-use-docker-compose.html
+article_meta: article_meta/lets-use-docker-compose.html
+---
+    <header class="article-head"><div class="narrow">
+      <p class="breadcrumb"><a href="{{ '/' | relative_url }}">Home</a> / <a href="{{ '/blog/' | relative_url }}">Blog</a></p>
+      <h1>Let’s use Docker Compose</h1>
+      <p class="subtitle">An easy example using Python</p>
+      <p class="meta"><time datetime="2025-05-28">28 May 2025</time><span>2 min read</span><span>By Simone Rigoni</span></p>
+      <ul class="tags" aria-label="Tags"><li>Docker Compose</li><li>Docker</li><li>Python</li></ul>
+    </div></header>
+    <article class="narrow prose">
+<figure><img src="{{ '/blog/img/lets-use-docker-compose-1.webp' | relative_url }}" alt="Diagram: docker-compose.yml builds the server and client images, which run as containers" width="828" height="393" decoding="async"><figcaption>docker-compose</figcaption></figure><p><a href="https://docs.docker.com/compose/">Docker Compose</a> is a powerful tool for defining and running multi-container Docker applications. It allows you to orchestrate multiple containers, manage their configurations, and streamline development workflows using a single YAML file.</p><p>Let’s create a simple client-server application using two docker containers: one runs a Flask server and the other one runs a client that sends requests to the server. We will use docker compose to configure services, networks, and volumes and finally spin up the entire application stack.</p><figure><img src="{{ '/blog/img/lets-use-docker-compose-2.webp' | relative_url }}" alt="Project structure of the client and server folders" width="220" height="417" loading="lazy" decoding="async"><figcaption>Project structure</figcaption></figure><h2>Server</h2><p>requirements.txt</p><pre><code>Flask==3.1.1</code></pre><p>server.py</p><pre><code># Flask Server
+# python server.py
+
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+# http://127.0.0.1:5000
+
+@app.route('/hello')
+def hello():
+    return jsonify(message="Hello World! from the server")
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug = True)
+else:
+    pass</code></pre><p>Dockerfile</p><pre><code>FROM python:3.9-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY server.py .
+EXPOSE 5000
+CMD ["python", "server.py"]</code></pre><h2>Client</h2><p>requirements.txt</p><pre><code>requests==2.32.3
+python-dotenv==1.0.1</code></pre><p>client.py</p><pre><code># Client
+# python client.py
+
+import requests
+import time
+from dotenv import load_dotenv
+import os
+
+# Load environment variables
+load_dotenv()
+
+# Get server host from environment variable
+SERVER_HOST = os.getenv('SERVER_HOST')
+SERVER_URL = f'http://{SERVER_HOST}:5000/hello'
+
+
+if __name__ == '__main__':
+    print("Client")
+    while True:
+        try:
+            response = requests.get(SERVER_URL)
+            print(f"Response from server: {response.json()['message']}", flush=True)
+        except requests.exceptions.RequestException as e:
+            print(f"Error connecting to server: {e}")
+        time.sleep(5)
+else:
+    pass</code></pre><p>Note that we use the parameter <strong>flush=True </strong>to force the output to be written immediately, bypassing the buffer.</p><p>Dockerfile</p><pre><code>FROM python:3.9-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY client.py .
+CMD ["python", "client.py"]</code></pre><p>Also we need a <strong>.env</strong> file:</p><pre><code>SERVER_HOST=127.0.0.1</code></pre><p>In this way we can run <strong>client.py</strong> also locally and it will pick up this value <strong>SERVER_HOST</strong> and when we build with <strong>docker-compose</strong> we can inject another value. This is needed because otherwise the client will fail when running in a Docker container, as 127.0.0.1 refers to the client container itself.</p><p>Now we need a <strong>docker-compose.yml</strong></p><pre><code>services:
+  server:
+    build: ./server
+    container_name: server
+    ports:
+      - "5000:5000"
+    networks:
+      - app-network
+
+  client:
+    build: ./client
+    container_name: client
+    depends_on:
+      - server
+    environment:
+      - SERVER_HOST=server
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge</code></pre><p>Note the <strong>SERVER_HOST</strong> injected value in client and the port mapping in the server.</p><p>You can find more information on Bridge network driver <a href="https://docs.docker.com/engine/network/drivers/bridge/">here</a>.</p><p>Once everything is in place we can run <strong>docker-compose up</strong>. You will see that the images are built and the containers executed.</p><figure><img src="{{ '/blog/img/lets-use-docker-compose-3.jpg' | relative_url }}" alt="Terminal output of docker-compose up with the client and server containers running" width="919" height="482" loading="lazy" decoding="async"><figcaption>Running</figcaption></figure><p>Then we can press CTRL+C to quit.</p><h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="https://github.com/simonerigoni">repository</a>, on my Medium you can find the same <a href="https://medium.com/@simone-rigoni01/lets-use-docker-compose-9072f320ba3f">story</a> and on my Blogspot you can find the same <a href="https://simonerigoni01.blogspot.com/2026/12/usiamo-docker-compose.html">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+    </article>
+    <section class="more-reading" aria-labelledby="more-title"><div class="wrap">
+      <div class="section-head"><h2 id="more-title">More articles</h2><a href="{{ '/blog/' | relative_url }}">All articles &rarr;</a></div>
+      <div class="cards two">
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-draw-pixel-art-on-the-github-contribution-graph-1.webp' | relative_url }}" alt="" width="689" height="189" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-12-02">2 December 2026</time><span>5 min read</span></p>
+            <h3><a href="{{ '/blog/lets-draw-pixel-art-on-the-github-contribution-graph/' | relative_url }}">Let’s draw pixel art on the GitHub contribution graph</a></h3>
+            <p>A small Python tool that uses the GitHub contribution graph to draw pixel art: you design the artwork, and the tool creates empty, backdated commits so that each pixel shows up as a green square on the right day. It comes with a command line interface and a small Tkinter editor.</p>
+            <ul class="tags" aria-label="Tags"><li>GitHub</li><li>Git</li><li>Python</li><li>Tkinter</li><li>Pixel art</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/hello-world-from-dbt-2.webp' | relative_url }}" alt="" width="1024" height="267" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-11-23">23 November 2026</time><span>6 min read</span></p>
+            <h3><a href="{{ '/blog/hello-world-from-dbt/' | relative_url }}">Hello World from dbt</a></h3>
+            <p>A small Hello World that shows how dbt and DuckDB work together: from a couple of made-up CSV files to bronze, silver and gold tables, with tests, documentation and a few other dbt features along the way.</p>
+            <ul class="tags" aria-label="Tags"><li>Python</li><li>DuckDB</li><li>Data engineering</li><li>Analytics</li></ul>
+          </div>
+        </article>
+      </div>
+    </div></section>

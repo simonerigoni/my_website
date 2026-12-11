@@ -1,0 +1,234 @@
+---
+layout: default
+title: "Python Azure Durable Function Fan out/fan in pattern"
+description: "Python Azure Durable Functions fan-out/fan-in: run many activities concurrently, aggregate the results, and compare serial and parallel execution."
+canonical: "https://www.simonerigoni.net/blog/python-azure-durable-function-fan-out-fan-in-pattern/"
+og_type: "article"
+og_image: "/img/og/python-azure-durable-function-fan-out-fan-in-pattern.jpg"
+og_image_alt: "Diagram of the fan-out/fan-in pattern: function F1 fans out to several parallel F2 functions, which fan in to function F3"
+jsonld: jsonld/blog-python-azure-durable-function-fan-out-fan-in-pattern.html
+article_meta: article_meta/python-azure-durable-function-fan-out-fan-in-pattern.html
+---
+    <header class="article-head"><div class="narrow">
+      <p class="breadcrumb"><a href="{{ '/' | relative_url }}">Home</a> / <a href="{{ '/blog/' | relative_url }}">Blog</a></p>
+      <h1>Python Azure Durable Function Fan out/fan in pattern</h1>
+      <p class="subtitle">Executing multiple functions concurrently and aggregating the results</p>
+      <p class="meta"><time datetime="2024-01-20">20 January 2024</time><span>4 min read</span><span>By Simone Rigoni</span></p>
+      <ul class="tags" aria-label="Tags"><li>Python</li><li>Azure Durable Functions</li></ul>
+    </div></header>
+    <article class="narrow prose">
+<figure><img src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-1.webp' | relative_url }}" alt="Diagram of the fan-out/fan-in pattern: function F1 fans out to several parallel F2 functions, which fan in to function F3" width="577" height="286" decoding="async"><figcaption><a href="https://learn.microsoft.com/en-us/azure/azure-functions/durable/media/durable-functions-concepts/fan-out-fan-in.png">https://learn.microsoft.com/en-us/azure/azure-functions/durable/media/durable-functions-concepts/fan-out-fan-in.png</a></figcaption></figure><p>In the previous story: <a href="https://medium.com/@simone-rigoni01/not-the-usual-azure-durable-functions-python-first-example-315ce10dab13">Not the usual Python Azure durable function first example</a> I implemented a simple Azure durable function in Python to show you some basics concepts.</p><p>In this one we will talk about the Fan-out/fan-in pattern which means executing multiple functions concurrently and then performing some aggregation on the results.</p><p>We will build a function that counts the lines in the Wikipedia page of each programming language in the page <a href="https://en.wikipedia.org/wiki/List_of_programming_languages">https://en.wikipedia.org/wiki/List_of_programming_languages</a>.</p><p>We could iterate for each programming language and get the number of lines. We can achieve the same result in a serial way with just a <strong>for </strong>loop or we can leverage the <a href="https://learn.microsoft.com/en-us/shows/on-dotnet/building-workflows-with-the-durable-task-framework">Durable Task Framework</a> (DTFx) parallel capabilities.</p><p>As before I will use Python v2 model which is designed to provide a more code-centric way for authoring functions through decorators.</p><p>The <strong>requirements.txt</strong> file:</p><pre><code>azure-functions
+azure-functions-durable
+requests
+beautifulsoup4</code></pre><p>To scrape the information from the web pages we will use a dedicated module <strong>web_scraper.py</strong>:</p><pre><code># Web scraper
+#
+# python web_scraper.py
+
+
+import requests
+from bs4 import BeautifulSoup
+
+
+def get_programming_language_wiki_pages():
+    '''
+    Get programming languages and their wikipedia page
+
+    Arguments:
+        None
+
+    Returns:
+        programming_language_wiki_pages: dict of programming languages and wikipedia pages
+    '''
+    #print('Get programming languages and their wikipedia page')
+
+    programming_language_wiki_pages = dict()
+
+    response = requests.get("https://en.wikipedia.org/wiki/List_of_programming_languages")
+    content = response.content
+
+    soup = BeautifulSoup(content, 'html.parser')
+
+    elements = soup.find_all('h2')
+
+    for element in elements:
+        if 'See also' in element.text:
+            pass
+        else:
+            first_li = element.find_next('li')
+
+            if first_li:
+                programming_language = (first_li.text).strip()
+
+                anchor = first_li.find('a')  # Locate the &lt;a&gt; element within the &lt;li&gt;
+
+                if anchor:  # Check if an &lt;a&gt; element is found
+                    href = anchor.get('href')  # Get the href attribute
+                    programming_language_wiki_pages[programming_language] = href
+                else:
+                    pass
+            else:
+                pass
+
+            for li_element in first_li.next_siblings:
+
+                if li_element:
+                    programming_language = (li_element.text).strip()
+                    #print(programming_language)
+
+                    anchor = li_element.find('a')  # Locate the &lt;a&gt; element within the &lt;li&gt;
+
+                    if anchor == -1:
+                        pass
+                    else:
+                        #print(anchor)
+
+                        if anchor:  # Check if an &lt;a&gt; element is found
+                            href = anchor.get('href')  # Get the href attribute
+                            programming_language_wiki_pages[programming_language] = "https://en.wikipedia.org" + href
+                        else:
+                            pass
+                else:
+                    pass
+
+    return programming_language_wiki_pages
+
+
+def get_wiki_page_newline_count(url):
+    '''
+    Get wikipedia page newline count
+
+    Arguments:
+        url: target page where to count
+
+    Returns:
+        count_newlines: number of new lines in the page
+    '''
+    #print('Get wikipedia page newline count')
+    count_newlines = 0
+    try:
+        response = requests.get(url)
+        response_text = response.text
+        if 'Wikipedia does not have an article with this exact name' in response_text:
+            count_newlines = 0
+        else:
+            count_newlines = response_text.count('\n')
+    except Exception as e:
+       count_newlines = 0
+    else:
+        pass
+    finally:
+        return count_newlines
+
+
+if __name__ == '__main__':
+    print('Web scraper')
+
+    programming_language_wiki_pages = get_programming_language_wiki_pages()
+
+    # for programming_language in programming_language_wiki_pages.keys():
+    #     print(programming_language + " | " + programming_language_wiki_pages[programming_language])
+
+    for programming_language in list(programming_language_wiki_pages.keys())[:10]:
+        payload = {"programming_language": programming_language, "wiki_page": programming_language_wiki_pages[programming_language]}
+        #print(payload)
+        print(payload['programming_language'])
+        print(payload['wiki_page'])
+
+
+    # print(get_wiki_page_newline_count("https://en.wikipedia.org/wiki/Python_(programming_language)"))
+    # print(get_wiki_page_newline_count("https://en.wikipedia.org/wiki/ABC_(programming_language)"))
+else:
+ pass</code></pre><p>The <strong>function_app.py</strong> file:</p><pre><code>import azure.functions as func
+import azure.durable_functions as df
+
+
+import web_scraper
+
+
+myApp = df.DFApp(http_auth_level = func.AuthLevel.ANONYMOUS)
+
+
+# http://localhost:7071/api/orchestrators/orchestrator_function
+
+
+# An HTTP-Triggered Function with a Durable Functions Client binding
+@myApp.route(route = "orchestrators/{functionName}")
+@myApp.durable_client_input(client_name="client")
+async def http_start(req: func.HttpRequest, client):
+    function_name = req.route_params.get('functionName')
+    instance_id = await client.start_new(function_name)
+    response = client.create_check_status_response(req, instance_id)
+    return response
+
+
+# Orchestrator
+@myApp.orchestration_trigger(context_name = "context")
+def orchestrator_function(context):
+    programming_language_wiki_pages = yield context.call_activity('get_programming_languages', None)
+
+    # Serial implementation
+    # listdict_results = []
+    # for programming_language in programming_language_wiki_pages.keys():
+    #     payload = {"programming_language": programming_language, "wiki_page": programming_language_wiki_pages[programming_language]}
+    #     result = yield context.call_activity('get_counts_num_newlines', payload)
+    #     listdict_results.append(result)
+
+    # Parallel implementation
+    tasks = []
+    #for programming_language in list(programming_language_wiki_pages.keys())[:2]:
+    for programming_language in programming_language_wiki_pages.keys():
+        payload = {"programming_language": programming_language, "wiki_page": programming_language_wiki_pages[programming_language]}
+        tasks.append(context.call_activity('get_counts_num_newlines', payload))
+    listdict_results = yield context.task_all(tasks)
+
+    results = yield context.call_activity('get_dict_from_listdict', listdict_results)
+
+    return results
+
+
+# Activity
+@myApp.activity_trigger(input_name = "input")
+def get_programming_languages(input: str):
+    return web_scraper.get_programming_language_wiki_pages()
+
+
+# Activity
+@myApp.activity_trigger(input_name = "payload")
+def get_counts_num_newlines(payload: dict):
+    count_newlines = 0
+    programming_language = payload['programming_language']
+    url = payload['wiki_page']
+    count_newlines = web_scraper.get_wiki_page_newline_count(url)
+
+    return {"programming_language": programming_language, "count_newlines": count_newlines}
+
+# Activity
+@myApp.activity_trigger(input_name = "listdict")
+def get_dict_from_listdict(listdict: list):
+    trasformed_results = [{d["programming_language"]: d["count_newlines"]} for d in listdict]
+    dict_results  = {key: value for d in trasformed_results for key, value in d.items()}
+    return dict_results </code></pre><p>Once the function is invoked it will use the web scraper module to get a dictionary with the tuples programming language — url wikipedia page. Then it will loop on each tuple. As you can see in the code the differences between serial and parallel versions are minimal.</p><p>When starting the Azure Function we will get its http endpoint:</p><figure><img src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-2.webp' | relative_url }}" alt="Run Azure Function in VS code" width="551" height="394" loading="lazy" decoding="async"><figcaption>Run Azure Function in VS code</figcaption></figure><p>We can use <a href="https://www.postman.com/">Postman</a> to do a GET request to the function url:</p><p><a href="http://localhost:7071/api/orchestrators/orchestrator_function">http://localhost:7071/api/orchestrators/orchestrator_function</a></p><figure><img src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-3.webp' | relative_url }}" alt="Postman GET request to the orchestrator function endpoint, returning the orchestration status and management URLs" width="1024" height="474" loading="lazy" decoding="async"><figcaption>Postman GET request for Python</figcaption></figure><p>By clicking on the <strong>statusQueryGetUri</strong> link we can check the function status:</p><figure><img src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-4.webp' | relative_url }}" alt="Postman statusQueryGetUri response showing the completed orchestration status and the output as a list of programming languages with their Wikipedia line counts" width="1024" height="530" loading="lazy" decoding="async"><figcaption>Postman <strong>statusQueryGetUri</strong></figcaption></figure><p>As you can see the output from the function are the tuples programming language - lines in the Wikipedia page.</p><p>The execution times are circa 19 minutes for the serial version and circa 2 minutes for the parallel one.</p><figure><img src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-5.webp' | relative_url }}" alt="Serial execution" width="398" height="325" loading="lazy" decoding="async"><figcaption>Serial execution</figcaption></figure><figure><img src="{{ '/blog/img/python-azure-durable-function-fan-out-fan-in-pattern-6.webp' | relative_url }}" alt="Parallel execution" width="384" height="330" loading="lazy" decoding="async"><figcaption>Parallel execution</figcaption></figure><p>As you can see the results are the same but the execution time is drastically reduced using the parallel version.</p><p>If you are interested in more articles about Azure functions just let me know.</p><h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="https://github.com/simonerigoni">repository</a>, on my Medium you can find the same <a href="https://medium.com/@simone-rigoni01/python-azure-durable-function-fan-out-fan-in-pattern-5217c3e21869">story</a> and on my Blogspot you can find the same <a href="https://simonerigoni01.blogspot.com/">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+    </article>
+    <section class="more-reading" aria-labelledby="more-title"><div class="wrap">
+      <div class="section-head"><h2 id="more-title">More articles</h2><a href="{{ '/blog/' | relative_url }}">All articles &rarr;</a></div>
+      <div class="cards two">
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-draw-pixel-art-on-the-github-contribution-graph-1.webp' | relative_url }}" alt="" width="689" height="189" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-12-02">2 December 2026</time><span>5 min read</span></p>
+            <h3><a href="{{ '/blog/lets-draw-pixel-art-on-the-github-contribution-graph/' | relative_url }}">Let’s draw pixel art on the GitHub contribution graph</a></h3>
+            <p>A small Python tool that uses the GitHub contribution graph to draw pixel art: you design the artwork, and the tool creates empty, backdated commits so that each pixel shows up as a green square on the right day. It comes with a command line interface and a small Tkinter editor.</p>
+            <ul class="tags" aria-label="Tags"><li>GitHub</li><li>Git</li><li>Python</li><li>Tkinter</li><li>Pixel art</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/hello-world-from-dbt-2.webp' | relative_url }}" alt="" width="1024" height="267" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-11-23">23 November 2026</time><span>6 min read</span></p>
+            <h3><a href="{{ '/blog/hello-world-from-dbt/' | relative_url }}">Hello World from dbt</a></h3>
+            <p>A small Hello World that shows how dbt and DuckDB work together: from a couple of made-up CSV files to bronze, silver and gold tables, with tests, documentation and a few other dbt features along the way.</p>
+            <ul class="tags" aria-label="Tags"><li>Python</li><li>DuckDB</li><li>Data engineering</li><li>Analytics</li></ul>
+          </div>
+        </article>
+      </div>
+    </div></section>

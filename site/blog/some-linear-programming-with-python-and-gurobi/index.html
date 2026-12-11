@@ -1,0 +1,141 @@
+---
+layout: default
+title: "Some Linear Programming with Python and Gurobi – Simone Rigoni"
+description: "Let’s use gurobipy to solve a simple product mix problem: how many budget and premium smartphones to produce weekly to maximize the profit."
+canonical: "https://www.simonerigoni.net/blog/some-linear-programming-with-python-and-gurobi/"
+og_type: "article"
+og_image: "/img/og/some-linear-programming-with-python-and-gurobi.jpg"
+og_image_alt: "Chart of the smartphones production optimization with the constraint lines, the feasible region and the optimal point"
+jsonld: jsonld/blog-some-linear-programming-with-python-and-gurobi.html
+article_meta: article_meta/some-linear-programming-with-python-and-gurobi.html
+---
+    <header class="article-head"><div class="narrow">
+      <p class="breadcrumb"><a href="{{ '/' | relative_url }}">Home</a> / <a href="{{ '/blog/' | relative_url }}">Blog</a></p>
+      <h1>Some Linear Programming with Python and Gurobi</h1>
+      <p class="subtitle">Let’s use gurobipy to solve a simple product mix problem</p>
+      <p class="meta"><time datetime="2025-02-24">24 February 2025</time><span>6 min read</span><span>By Simone Rigoni</span></p>
+      <ul class="tags" aria-label="Tags"><li>Linear programming</li><li>Python</li><li>Gurobi</li></ul>
+    </div></header>
+    <article class="narrow prose">
+<figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-1.webp' | relative_url }}" alt="Chart of the smartphones production optimization with the constraint lines, the feasible region and the optimal point" width="698" height="547" decoding="async"><figcaption>Smartphones Production Optimization</figcaption></figure><p><a href="https://en.wikipedia.org/wiki/Linear_programming">Linear programming (LP)</a> is a mathematical method used to optimize a linear objective function, subject to a set of linear constraints. In simpler terms, it’s about maximizing profit or minimizing cost in a problem where variables have linear relationships.</p><p>For example, let’s imagine you are running a small factory that manufactures two smartphone models (budget and premium) and produces the components needed to build them.</p><p>These fantastic smartphones are composed of only two components:</p><ul><li>1 screen</li><li>1 battery</li></ul><p>The budget smartphones are composed of budget components and the premium ones are composed of premium components.</p><p>The screens department can’t work more than 120 hours per week and 1 hour is needed to produce 1 budget screen while 2 hours are needed to produce 1 premium screen.</p><p>The batteries department can’t work more than 90 hours per week and 1 hour is needed to produce 1 battery regardless of whether it is a budget or premium one.</p><p>The factory has 2 assembly lines:</p><ul><li>Line A assembles the budget smartphones and can’t assemble more than 70 units per week</li><li>Line B assembles premium smartphones and can’t assemble more than 50 units per week</li></ul><p>Each budget smartphone earns 200 Euro profit, and each premium smartphone earns 300 Euro. How many smartphones of each model should you produce weekly to maximize the profit?</p><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-2.webp' | relative_url }}" alt="Schema of the smartphone factory: screens and batteries departments feed assembly lines A and B" width="727" height="333" loading="lazy" decoding="async"><figcaption>Smartphone factory schema</figcaption></figure><p>These kinds of problems in the literature are referred to as product mix problems.</p><p>So, the basic structure of our linear programming problem is:</p><ul><li><strong>Decision Variables</strong> (the things you can control): x is how many units we produce weekly of budget smartphones and y is how many units we produce weekly of premium smartphones</li><li><strong>Objective Function</strong> (what you want to optimize): P is the weekly profit, and we have that P = 200 * x + 300 * y</li><li><strong>Constraints </strong>(the limitations you have): our constraints are:</li></ul><p>a. screens department work: 1*x + 2*y ≤ 120</p><p>b. batteries department work: 1*x + 1*y ≤ 90</p><p>c. line A production: x ≤ 70</p><p>d. line B production: y ≤ 50</p><p>e. we also must add the not negative constraint on x and y: x ≥ 0 and y ≥ 0</p><p>Instinctively we could say that since premium smartphones give us higher profits, we should maximize their production, so:</p><p>y=50</p><p>This implies that:</p><ol><li>The screens department must work 100 hours to produce 50 premium screens per week, meaning it can work only 20 hours to produce the budget screens therefore it can produce 20 budget screens per week.</li><li>The batteries department must work 50 hours to produce 50 premium batteries per week, meaning it can work only 20 hours to produce the budget batteries therefore it can produce 20 budget batteries per week.</li><li>Line A assembles 20 budget smartphones per week</li><li>Line B assembles 50 premium smartphones per week</li></ol><p>and we obtain the weekly profit P = 200 * 20 + 300 * 50 = 19000 Euro</p><p>Why do we need Linear Programming since we got our answer without using it? Because our instinct led us to a suboptimal solution.</p><p>I actually spoilered you the optimal solution in the first image of this story: by producing 60 budget smartphones (x = 60) and 30 premium smartphones (y = 30) we can get a higher profit:</p><p>Weekly profit P = 200 * 60 + 300 * 30 = 21000 Euro</p><p>You can check that these values of x and y respect the constraints, and they are indeed the optimal solution.</p><p>Since the problem is simple, we could do the math by hand but let’s stick to the purpose of this story and use Gurobi.</p><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-3.webp' | relative_url }}" alt="Gurobi Optimization logo" width="279" height="74" loading="lazy" decoding="async"><figcaption><a href="https://www.gurobi.com/">https://www.gurobi.com/</a></figcaption></figure><p><a href="https://www.gurobi.com/">Gurobi</a> is a commercial optimization solver designed to tackle linear programming (LP), mixed-integer programming (MIP), and quadratic programming (QP) problems. Developed by <strong>Gurobi Optimization LLC</strong>, it’s one of the fastest and most reliable solvers available and it is used by companies like Uber, Walmart, and the NFL for real-world decision-making.</p><p>Gurobi isn’t free, but they offer an academic license for students and researchers, and you can get a trial to test it out. More information on this page <a href="https://www.gurobi.com/academics">Academic Program and Licenses</a>.</p><p>The <a href="https://pypi.org/project/gurobipy/"><strong>gurobipy</strong></a> package comes with a trial license that allows you to solve problems of limited size.</p><pre><code>import gurobipy as gp
+
+# Create a new model
+model = gp.Model("SmartphoneProduction")
+
+# Add the decision variables
+x = model.addVar(vtype=gp.GRB.INTEGER, name="budget_smartphones")
+y = model.addVar(vtype=gp.GRB.INTEGER, name="premium_smartphones")
+
+# Set objective function: maximize profit
+model.setObjective(200 * x + 300 * y, gp.GRB.MAXIMIZE)
+
+# Add constraints
+model.addConstr(x + 2 * y &lt;= 120, "screen_hours")  # Screens department
+model.addConstr(x + y &lt;= 90, "battery_hours")      # Batteries department
+model.addConstr(x &lt;= 70, "linea_limit")            # Line A: budget smartphones limit
+model.addConstr(y &lt;= 50, "lineb_limit")            # Line B: premium smartphones limit
+model.addConstr(x &gt;= 0, "nonneg_x")
+model.addConstr(y &gt;= 0, "nonneg_y")
+
+# Save the model before optimization
+model.write("smartphone_production_model.lp")  # LP file is a human-readable linear programming format
+model.write("smartphone_production_model.mps") # MPS file is a standard optimization format
+
+# Optimize the model
+model.optimize()
+
+if model.status == gp.GRB.OPTIMAL:
+    opt_x, opt_y = x.x, y.x
+    print(f"Optimal profit: €{model.objVal}")
+    print(f"Produce {opt_x} budget smartphones and {opt_y} premium smartphones")
+    model.write("smartphone_production_solution.sol") # SOL file is the solution after optimization
+else:
+    print("No optimal solution found")</code></pre><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-4.webp' | relative_url }}" alt="Gurobi code execution output" width="578" height="496" loading="lazy" decoding="async"><figcaption>Code execution output</figcaption></figure><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-5.webp' | relative_url }}" alt="The model in LP format" width="559" height="304" loading="lazy" decoding="async"><figcaption>LP format</figcaption></figure><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-6.webp' | relative_url }}" alt="The model in MPS format" width="381" height="572" loading="lazy" decoding="async"><figcaption>MPS format</figcaption></figure><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-7.webp' | relative_url }}" alt="The solution in SOL format" width="323" height="125" loading="lazy" decoding="async"><figcaption>SOL format</figcaption></figure><p>So, we found that the optimal solution is producing 60 budget smartphones (x = 60) and 30 premium smartphones (y = 30) and the profit is 21000 Euro.</p><p>Let’s now visualize what is happening:</p><pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+x_vals = np.linspace(0, 120, 400)
+
+# Screens constraint: x + 2y &lt;= 120 ---&gt; y &lt;= (120 - x)/2
+y1 = (120 - x_vals) / 2
+
+# Batteries constraint: x + y &lt;= 90 ---&gt; y &lt;= 90 - x
+y2 = 90 - x_vals
+
+# Line A constraint: x &lt;= 70
+x_limit = 70
+
+# Line B constraint: y &lt;= 50
+y_limit = 50
+
+plt.figure(figsize=(8, 6))
+plt.plot(x_vals, y1, label="x + 2y &lt;= 120 (Screens)")
+plt.plot(x_vals, y2, label="x + y &lt;= 90 (Batteries)")
+plt.axvline(x_limit, color='red', label="x &lt;= 70 (Line A)")
+plt.axhline(y_limit, color='purple', label="y &lt;= 50 (Line B)")
+plt.axvline(0, color='gray', linestyle='--', label="x &gt;= 0")
+plt.axhline(0, color='gray', linestyle='--', label="y &gt;= 0")
+
+# Feasible region
+plt.fill_between(x_vals, np.minimum(np.minimum(y1, y2), y_limit), where=(y1 &gt;= 0) &amp; (y2 &gt;= 0) &amp; (x_vals &lt;= x_limit), color='lightgreen', alpha=0.5)
+
+# Optimal point
+if model.status == gp.GRB.OPTIMAL:
+    plt.plot(opt_x, opt_y, 'ro', label=f"Optimal ({opt_x}, {opt_y})")
+else:
+    pass
+
+plt.xlabel("Budget smartphones (x)")
+plt.ylabel("Premium smartphones (y)")
+plt.title("Smartphones Production Optimization")
+plt.legend()
+plt.grid(True)
+plt.savefig("smartphone_production.png")
+plt.show()</code></pre><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-1.webp' | relative_url }}" alt="Chart of the smartphones production optimization with the constraint lines, the feasible region and the optimal point" width="698" height="547" loading="lazy" decoding="async"><figcaption>Smartphones Production Optimization</figcaption></figure><p>This is the same image you can see at the beginning of the story. In light green we can see the feasible region also called solution space which is the set of all possible points of an optimization problem that satisfy the problem’s constraints. The colored lines are the constraints, the dashed lines are the not negative constraints, and the red dot is the optimal solution.</p><p>Let’s now visualize the relationship between our feasible region and the profit:</p><p>An <a href="https://en.wikipedia.org/wiki/Isocost">isocost line</a> shows all combinations of inputs which cost the same total amount. By setting different values of the cost we get parallels lines. In our case an isocost line will be all the points that will get us the same profit.</p><pre><code># Plot isocost lines
+plt.figure(figsize=(8, 6))
+
+# Feasible region
+plt.fill_between(x_vals, np.minimum(np.minimum(y1, y2), y_limit), where=(y1 &gt;= 0) &amp; (y2 &gt;= 0) &amp; (x_vals &lt;= x_limit), color='lightgreen', alpha=0.5)
+
+# Optimal point
+if model.status == gp.GRB.OPTIMAL:
+    plt.plot(opt_x, opt_y, 'ro', label=f"Optimal ({opt_x}, {opt_y})")
+else:
+    pass
+
+X, Y = np.meshgrid(np.linspace(0, 125, 100), np.linspace(0, 85, 100))
+Z = 200 * X + 300 * Y  # Profit function
+profits = [6000, 14000, 19000, 21000]  # Example profit levels, including optimal
+isocost_lines = plt.contour(X, Y, Z, levels=profits, colors='blue', linestyles='dashed')
+plt.clabel(isocost_lines, inline=True, fontsize=10, fmt="€%d")
+
+plt.xlabel("Budget smartphones (x)")
+plt.ylabel("Premium smartphones (y)")
+plt.title("Smartphones Production Optimization")
+plt.legend()
+plt.grid(True)
+plt.savefig("smartphone_production_isocost_lines.png")
+plt.show()</code></pre><figure><img src="{{ '/blog/img/some-linear-programming-with-python-and-gurobi-9.webp' | relative_url }}" alt="Chart of the smartphones production optimization with dashed isocost lines, the feasible region and the optimal point" width="686" height="547" loading="lazy" decoding="async"><figcaption>Isocost lines</figcaption></figure><p>We have the same feasible region in light green as before and each dashed blue line is an isocost line, i.e C6000, C14000, C19000 and C21000.</p><p>Note that C19000 represents the profit we got using the first suboptimal solution (x=20 and y=50).</p><p>C21000 represents the optimal profit, and it intersects the feasible region in the optimal point (x=60 and y=30).</p><h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="https://github.com/simonerigoni">repository</a>, on my Medium you can find the same <a href="https://medium.com/@simone-rigoni01/some-linear-programming-with-python-and-gurobi-8670753b9097">story</a> and on my Blogspot you can find the same <a href="https://simonerigoni01.blogspot.com/2026/11/un-po-di-programmazione-lineare-con.html">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+    </article>
+    <section class="more-reading" aria-labelledby="more-title"><div class="wrap">
+      <div class="section-head"><h2 id="more-title">More articles</h2><a href="{{ '/blog/' | relative_url }}">All articles &rarr;</a></div>
+      <div class="cards two">
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-draw-pixel-art-on-the-github-contribution-graph-1.webp' | relative_url }}" alt="" width="689" height="189" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-12-02">2 December 2026</time><span>5 min read</span></p>
+            <h3><a href="{{ '/blog/lets-draw-pixel-art-on-the-github-contribution-graph/' | relative_url }}">Let’s draw pixel art on the GitHub contribution graph</a></h3>
+            <p>A small Python tool that uses the GitHub contribution graph to draw pixel art: you design the artwork, and the tool creates empty, backdated commits so that each pixel shows up as a green square on the right day. It comes with a command line interface and a small Tkinter editor.</p>
+            <ul class="tags" aria-label="Tags"><li>GitHub</li><li>Git</li><li>Python</li><li>Tkinter</li><li>Pixel art</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/hello-world-from-dbt-2.webp' | relative_url }}" alt="" width="1024" height="267" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-11-23">23 November 2026</time><span>6 min read</span></p>
+            <h3><a href="{{ '/blog/hello-world-from-dbt/' | relative_url }}">Hello World from dbt</a></h3>
+            <p>A small Hello World that shows how dbt and DuckDB work together: from a couple of made-up CSV files to bronze, silver and gold tables, with tests, documentation and a few other dbt features along the way.</p>
+            <ul class="tags" aria-label="Tags"><li>dbt</li><li>Python</li><li>DuckDB</li><li>Data engineering</li><li>Analytics</li></ul>
+          </div>
+        </article>
+      </div>
+    </div></section>

@@ -1,0 +1,126 @@
+---
+layout: default
+title: "Not the usual Python Azure durable function first example"
+description: "A Python Azure Durable Function (v2 model) that counts the lines of the Wikipedia page of a programming language, a step up from the docs example."
+canonical: "https://www.simonerigoni.net/blog/not-the-usual-python-azure-durable-function-first-example/"
+og_type: "article"
+og_image: "/img/og/not-the-usual-python-azure-durable-function-first-example.jpg"
+og_image_alt: "Diagram of the function chaining pattern: functions F1, F2, F3 and F4 executed in sequence"
+jsonld: jsonld/blog-not-the-usual-python-azure-durable-function-first-example.html
+article_meta: article_meta/not-the-usual-python-azure-durable-function-first-example.html
+---
+    <header class="article-head"><div class="narrow">
+      <p class="breadcrumb"><a href="{{ '/' | relative_url }}">Home</a> / <a href="{{ '/blog/' | relative_url }}">Blog</a></p>
+      <h1>Not the usual Python Azure durable function first example</h1>
+      <p class="subtitle">How many lines of text has the Wikipedia page of the Snakeysnake programming language?</p>
+      <p class="meta"><time datetime="2023-12-16">16 December 2023</time><span>3 min read</span><span>By Simone Rigoni</span></p>
+      <ul class="tags" aria-label="Tags"><li>Azure Durable Functions</li><li>Python</li></ul>
+    </div></header>
+    <article class="narrow prose">
+<figure><img src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-1.webp' | relative_url }}" alt="Diagram of the function chaining pattern: functions F1, F2, F3 and F4 executed in sequence" width="825" height="147" decoding="async"><figcaption><a href="https://learn.microsoft.com/en-us/azure/azure-functions/durable/media/durable-functions-concepts/function-chaining.png">https://learn.microsoft.com/en-us/azure/azure-functions/durable/media/durable-functions-concepts/function-chaining.png</a></figcaption></figure><p>If you are starting now with Azure durable functions you are probably looking for an example a little more complex than the one in the <a href="https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-overview?tabs=in-process%2Cnodejs-v3%2Cv2-model&amp;pivots=python">documentation</a>.</p><p>Taking inspiration from this video:</p><p class="video-link">Video: <a href="https://www.youtube.com/watch?v=HZgjmb9Y_IM">https://www.youtube.com/watch?v=HZgjmb9Y_IM</a></p><p>I have decided to build the proposed azure durable function to count the lines in the Wikipedia page of a searched programming language.</p><p>Azure Durable Functions are an extension of Azure Functions that provides a powerful framework for building scalable and reliable serverless workflows. They are based on the <a href="https://learn.microsoft.com/en-us/shows/on-dotnet/building-workflows-with-the-durable-task-framework">Durable Task Framework</a> (DTFx) that allows users to write long running, persistent workflows in C# using the .Net framework and simple async/await coding constructs.</p><p>For more information about the setup you can watch this video:</p><p class="video-link">Video: <a href="https://www.youtube.com/watch?v=YQtVJ7qVXDs">https://www.youtube.com/watch?v=YQtVJ7qVXDs</a></p><p>I will use Python v2 model which is designed to provide a more code-centric way for authoring functions through decorators.</p><p>More information about v2 model here:</p><p class="video-link">Video: <a href="https://www.youtube.com/watch?v=KARieaWBxuk">https://www.youtube.com/watch?v=KARieaWBxuk</a></p><p>Ok now let’s code:</p><p>The <strong>requirements.txt</strong> file:</p><pre><code>azure-functions
+azure-functions-durable
+requests</code></pre><p>The <strong>function_app.py</strong> file:</p><pre><code>import azure.functions as func
+import azure.durable_functions as df
+import requests
+
+
+myApp = df.DFApp(http_auth_level=func.AuthLevel.ANONYMOUS)
+
+
+# An HTTP-Triggered Function with a Durable Functions Client binding
+#
+# http://localhost:7071/api/orchestrators/orchestrator_function?programming_language_name=Python
+# http://localhost:7071/api/orchestrators/orchestrator_function?programming_language_name=Snakeysnake
+#
+@myApp.route(route = "orchestrators/{functionName}")
+@myApp.durable_client_input(client_name = "client")
+async def http_start(req: func.HttpRequest, client):
+    function_name = req.route_params.get('functionName')
+
+    programming_language_name = req.params.get('programming_language_name')
+    if not programming_language_name:
+        try:
+            req_body = req.get_json()
+        except ValueError:
+            pass
+        else:
+            programming_language_name = req_body.get('programming_language_name')
+
+    if programming_language_name:
+        payload = {"programming_language_name": programming_language_name}
+
+        instance_id = await client.start_new(function_name, None, payload)
+        response = client.create_check_status_response(req, instance_id)
+    else:
+        response = func.HttpResponse("Please pass a programming_language_name in the query string", status_code = 400)
+
+    return response
+
+
+# Orchestrator
+@myApp.orchestration_trigger(context_name = "context")
+def orchestrator_function(context):
+    input_context = context.get_input()
+    programming_language_name = input_context.get('programming_language_name')
+
+    url = "https://en.wikipedia.org/wiki/{}_(programming_language)".format(programming_language_name)
+
+    message = ''
+    try:
+        data = yield context.call_activity('download_data', url)
+
+        if 'Wikipedia does not have an article with this exact name' in data:
+            raise Exception('Wikipedia does not have an article about {} programming language'.format(programming_language_name))
+        else:
+            pass
+    except Exception as e:
+       message = "Error: {}".format(e)
+    else:
+        count = yield context.call_activity('count', data)
+        message = yield context.call_activity('write_message', count)
+    finally:
+        return message
+
+
+# Activity
+@myApp.activity_trigger(input_name = "url")
+def download_data(url: str):
+    response = requests.get(url)
+    return response.text
+
+
+# Activity
+@myApp.activity_trigger(input_name = "strdata")
+def count(strdata: str):
+    count_num_newlines = strdata.count('\n')
+    return count_num_newlines
+
+
+# Activity
+@myApp.activity_trigger(input_name = "count")
+def write_message(count: int):
+    return "Found a total of {} new lines in that Wikipedia page".format(count)</code></pre><p>The function takes as input a <em>programming_language_name</em> and searches its Wikipedia page. If the page is available we will count the ‘\n’ and return a message with this information.</p><p>When starting the Azure Function we will get its http endpoint:</p><figure><img src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-2.webp' | relative_url }}" alt="Run Azure Function in VS code" width="559" height="401" loading="lazy" decoding="async"><figcaption>Run Azure Function in VS code</figcaption></figure><p>We can use <a href="https://www.postman.com/">Postman</a> to do a GET request to the function url:</p><p><a href="http://localhost:7071/api/orchestrators/orchestrator_function?programming_language_name=Python">http://localhost:7071/api/orchestrators/orchestrator_function?programming_language_name=Python</a></p><figure><img src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-3.webp' | relative_url }}" alt="Postman GET request to the orchestrator function endpoint with programming_language_name=Python, returning the orchestration status and management URLs" width="1024" height="522" loading="lazy" decoding="async"><figcaption>Postman GET request for Python</figcaption></figure><p>By clicking on the <strong>statusQueryGetUri</strong> link we can check the function status:</p><figure><img src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-4.webp' | relative_url }}" alt="Postman statusQueryGetUri response showing the completed orchestration status and the output “Found a total of 2346 new lines in that Wikipedia page” for Python" width="1024" height="469" loading="lazy" decoding="async"><figcaption>Postman <strong>statusQueryGetUri</strong></figcaption></figure><p>Let’s now respond to our first question: how many lines of text has the Wikipedia page of the Snakeysnake programming language?</p><p><a href="http://localhost:7071/api/orchestrators/orchestrator_function?programming_language_name=Snakeysnake">http://localhost:7071/api/orchestrators/orchestrator_function?programming_language_name=Snakeysnake</a></p><figure><img src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-5.webp' | relative_url }}" alt="Postman GET request to the orchestrator function endpoint with programming_language_name=Snakeysnake, returning the orchestration status and management URLs" width="1024" height="495" loading="lazy" decoding="async"><figcaption>Postman GET request for Snakeysnake</figcaption></figure><figure><img src="{{ '/blog/img/not-the-usual-python-azure-durable-function-first-example-6.webp' | relative_url }}" alt="Postman statusQueryGetUri response showing the completed orchestration status and the output “Error: Wikipedia does not have an article about Snakeysnake programming language”" width="1024" height="471" loading="lazy" decoding="async"><figcaption>Postman <strong>statusQueryGetUri</strong></figcaption></figure><p>Unfortunately Wikipedia does not have an article about Snakeysnake programming language.</p><p>In the next story I will implement a new azure durable function to try out the Fan out/fan in pattern.</p><h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="https://github.com/simonerigoni">repository</a>, on my Medium you can find the same <a href="https://medium.com/@simone-rigoni01/not-the-usual-azure-durable-functions-python-first-example-315ce10dab13">story</a> and on my Blogspot you can find the same <a href="https://simonerigoni01.blogspot.com/">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+    </article>
+    <section class="more-reading" aria-labelledby="more-title"><div class="wrap">
+      <div class="section-head"><h2 id="more-title">More articles</h2><a href="{{ '/blog/' | relative_url }}">All articles &rarr;</a></div>
+      <div class="cards two">
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/lets-draw-pixel-art-on-the-github-contribution-graph-1.webp' | relative_url }}" alt="" width="689" height="189" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-12-02">2 December 2026</time><span>5 min read</span></p>
+            <h3><a href="{{ '/blog/lets-draw-pixel-art-on-the-github-contribution-graph/' | relative_url }}">Let’s draw pixel art on the GitHub contribution graph</a></h3>
+            <p>A small Python tool that uses the GitHub contribution graph to draw pixel art: you design the artwork, and the tool creates empty, backdated commits so that each pixel shows up as a green square on the right day. It comes with a command line interface and a small Tkinter editor.</p>
+            <ul class="tags" aria-label="Tags"><li>GitHub</li><li>Git</li><li>Python</li><li>Tkinter</li><li>Pixel art</li></ul>
+          </div>
+        </article>
+        <article class="card">
+          <img class="card-thumb contain" src="{{ '/blog/img/hello-world-from-dbt-2.webp' | relative_url }}" alt="" width="1024" height="267" decoding="async" loading="lazy">
+          <div class="card-body">
+            <p class="meta"><time datetime="2026-11-23">23 November 2026</time><span>6 min read</span></p>
+            <h3><a href="{{ '/blog/hello-world-from-dbt/' | relative_url }}">Hello World from dbt</a></h3>
+            <p>A small Hello World that shows how dbt and DuckDB work together: from a couple of made-up CSV files to bronze, silver and gold tables, with tests, documentation and a few other dbt features along the way.</p>
+            <ul class="tags" aria-label="Tags"><li>Python</li><li>DuckDB</li><li>Data engineering</li><li>Analytics</li></ul>
+          </div>
+        </article>
+      </div>
+    </div></section>
