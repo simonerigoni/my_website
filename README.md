@@ -1,6 +1,6 @@
 # My website
 
-[![CI](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml?query=branch%3Amain) [![Continuous Delivery](https://github.com/simonerigoni/my_website/actions/workflows/cd.yml/badge.svg?branch=main)](https://www.simonerigoni.net/) [![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)](LICENSE.md) [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit) [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://renovatebot.com)
+[![Continuous Integration](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/simonerigoni/my_website/actions/workflows/ci.yml?query=branch%3Amain) [![Continuous Delivery](https://github.com/simonerigoni/my_website/actions/workflows/cd.yml/badge.svg?branch=main)](https://www.simonerigoni.net/) [![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)](LICENSE.md) [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit) [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://renovatebot.com)
 
 ## Introduction
 
@@ -56,7 +56,7 @@ The Continuous Integration workflow (`.github/workflows/ci.yml`) runs the same p
 
 The site has no unit tests. On pull requests, the Continuous Integration workflow builds the site with the same `.github/actions/build-site` action as Continuous Delivery, checks the built pages with [html-validate](https://html-validate.org/), and uploads the built site as an artifact. This job never deploys.
 
-## Preview locally
+## Running the code
 
 From the `site` folder, after `bundle install`:
 
