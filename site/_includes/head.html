@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+{% if page.canonical %}  <link rel="canonical" href="{{ page.canonical }}">
+{% endif %}  <meta name="author" content="Simone Rigoni">
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1016" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
+  <meta property="og:site_name" content="Simone Rigoni">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="{{ page.og_type | default: 'website' }}">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.description }}">
+{% if page.canonical %}  <meta property="og:url" content="{{ page.canonical }}">
+{% endif %}  <meta property="og:image" content="https://www.simonerigoni.net{{ page.og_image | default: '/og-image.png' }}">
+  <meta property="og:image:alt" content="{{ page.og_image_alt | default: 'Simone Rigoni, Data Engineer' }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page.title }}">
+  <meta name="twitter:description" content="{{ page.description }}">
+  <meta name="twitter:image" content="https://www.simonerigoni.net{{ page.og_image | default: '/og-image.png' }}">{% if page.article_meta %}{% include {{ page.article_meta }} %}{% endif %}
+  <link rel="stylesheet" href="{{ '/css/styles.css' | relative_url }}">
+{% if page.jsonld %}{% include {{ page.jsonld }} %}{% endif %}</head>

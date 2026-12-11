@@ -4,20 +4,22 @@
 
 ## Introduction
 
-A hello world personal website used to test the GitHub Pages setup before publishing the real site.
+Simone Rigoni's personal professional site: a data engineer with 9+ years of experience, open to data engineering and data architecture roles in Switzerland. It has six pages (home, about, experience, services, blog and contact), and the blog includes articles that Simone first published on Medium.
 
-The site is served with GitHub Pages at [https://simonerigoni.github.io/my_website/](https://simonerigoni.github.io/my_website/).
+The site is in [`site/`](site/). It is built with [Jekyll](https://jekyllrb.com/) 3.10 through the `github-pages` gem, the same engine GitHub Pages uses.
+
+For the folder structure, how to run the site locally, how to add a blog post and the deployment plans, see [`site/README.md`](site/README.md).
 
 ## Preview locally
 
-Pages are folder-based, so serve them over HTTP rather than opening the files directly. From this folder:
+From the `site` folder:
 
-```sh
-cd site
-python3 -m http.server 8000      # or: python -m http.server 8000
+```powershell
+bundle install
+bundle exec jekyll serve
 ```
 
-Then open <http://127.0.0.1:8000/>.
+Then open <http://127.0.0.1:4000/my_website/> (the `/my_website/` part is the `baseurl` in `site/_config.yml`). The Windows setup for Ruby is in [`site/README.md`](site/README.md).
 
 ## List of activities
 

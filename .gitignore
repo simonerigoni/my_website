@@ -2,3 +2,12 @@
 
 # Temp stuff
 temp/
+
+# Jekyll build output and caches
+site/_site/
+site/.jekyll-cache/
+site/.jekyll-metadata
+site/.sass-cache/
+
+# Bundler install folder
+site/vendor/
