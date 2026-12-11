@@ -4,11 +4,7 @@
 
 ## Introduction
 
-Simone Rigoni's personal professional site: a data engineer with 9+ years of experience, open to data engineering and data architecture roles in Switzerland. It has six pages (home, about, experience, services, blog and contact), and the blog includes articles that Simone first published on Medium.
-
-The site is in [`site/`](site/) and is published at [www.simonerigoni.net](https://www.simonerigoni.net/).
-
-For the folder structure, how to add a blog post and more details about the deployment, see [`site/README.md`](site/README.md).
+My personal website, live at [www.simonerigoni.net](https://www.simonerigoni.net/).
 
 ## Software and libraries
 
