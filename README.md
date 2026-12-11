@@ -76,6 +76,12 @@ The site is deployed to GitHub Pages by the Continuous Delivery workflow (`.gith
 
 In the [TODO.md](TODO.md) file you can find the list of tasks and ongoing activities.
 
+## History
+
+- **v1 (around 2020):** Django with django-plotly-dash on an Azure VM (nginx + gunicorn), domain from Google Domains; left because of the Azure VM cost and the upkeep.
+- **v2 (around 2022):** Google Sites on the same domain, left because I wanted more freedom.
+- **v3 (11 Dec 2026):** static Jekyll site in this repository, built by Grok Bot and deployed by GitHub Actions to www.simonerigoni.net.
+
 ## Licensing and acknowledgements
 
 Have a look at [LICENSE.md](LICENSE.md).
