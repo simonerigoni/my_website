@@ -29,7 +29,7 @@ In the [TODO.md](TODO.md) file you can find the list of tasks and ongoing activi
 
 - **v1 (around 2020):** Django with django-plotly-dash on an Azure VM (nginx + gunicorn), domain from Google Domains.
 - **v2 (around 2022):** Google Sites on the same domain, left because I wanted more freedom.
-- **v3 (11 Dec 2026):** static Jekyll site in this repository, built and deployed by GitHub Actions to www.simonerigoni.net.
+- **v3 (11 Dec 2026):** static Jekyll site in this repository, built by Grok Bot and deployed by GitHub Actions to www.simonerigoni.net.
 
 ## Licensing and acknowledgements
 
