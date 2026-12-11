@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://www.simonerigoni.net/blog/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://www.simonerigoni.net/contact/</loc>
@@ -51,5 +51,9 @@
   <url>
     <loc>https://www.simonerigoni.net/blog/do-you-know-this-flower-image-classifier-using-pytorch/</loc>
     <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.simonerigoni.net/blog/finding-donors-for-charityml-project/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
 </urlset>

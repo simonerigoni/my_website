@@ -10,7 +10,7 @@ This folder is the source of Simone Rigoni's personal professional site. It is a
 | About (`/about/`) | `about/index.html` | Background, photo, education, publications, certifications, languages |
 | Experience (`/experience/`) | `experience/index.html` | Work history: NuvemRx, Fastweb, Aptos, Firmwave |
 | Services (`/services/`) | `services/index.html` | Implementation, consulting and tutoring cards, the "Where I fit" section with a DIKW pyramid drawn in HTML/CSS, how to get started |
-| Blog (`/blog/`) | `blog/index.html` | Cards for the seven on-site articles, then "More on Medium and Blogspot" with articles that are not on this site yet |
+| Blog (`/blog/`) | `blog/index.html` | Cards for the eight on-site articles, then "More on Medium and Blogspot" with articles that are not on this site yet |
 | Contact (`/contact/`) | `contact/index.html` | "Email me" and "Book a call" buttons, availability, profiles split into Professional (including Calendly) and Social |
 
 ## Structure
@@ -105,7 +105,7 @@ To only build, run `bundle exec jekyll build`; the output goes to `_site/`, whic
 
 ## On-site blog
 
-The blog has seven articles that Simone originally published on Medium, republished here in full (text, code and images):
+The blog has eight articles that Simone originally published on Medium, republished here in full (text, code and images):
 
 | Article | Date | Medium |
 | --- | --- | --- |
@@ -116,6 +116,7 @@ The blog has seven articles that Simone originally published on Medium, republis
 | Python Azure Durable Function Fan out/fan in pattern | 20 January 2024 | <https://simone-rigoni01.medium.com/python-azure-durable-function-fan-out-fan-in-pattern-5217c3e21869> |
 | Not the usual Python Azure durable function first example | 16 December 2023 | <https://simone-rigoni01.medium.com/not-the-usual-azure-durable-functions-python-first-example-315ce10dab13> |
 | Do You know this Flower? Image Classifier using PyTorch | 6 April 2020 | <https://medium.com/data-science/do-you-know-this-flower-image-classifier-using-pytorch-1d45c3a3df1c> |
+| Finding Donors for CharityML Project | 18 January 2020 | <https://medium.com/@simone-rigoni01/finding-donors-for-charityml-project-e0f4a59dcea0> |
 
 Each article shows its date, Medium's reading time ("N min read"), tags and its outro. There is no "Also published on" box any more; the links to Medium and Blogspot are in the outro. The images are stored locally in `blog/img/` as `<post-slug>-N`, numbered in the order they appear in the Medium article, including the diagrams of the two Azure Durable Functions articles that come from Microsoft Learn on Medium. Embedded YouTube players became plain links, so the pages make no third-party requests. The dbt and GitHub pixel-art posts end with "Co-Authored by: Grok Bot", as on Medium.
 
@@ -153,7 +154,7 @@ After going live, submit `https://www.simonerigoni.net/sitemap.xml` in Google Se
 
 ### Duplicate content with Medium
 
-The seven articles exist on Medium and here. Search engines treat the same text on two URLs as duplicates and pick one version to show. Two ways to handle it:
+The eight articles exist on Medium and here. Search engines treat the same text on two URLs as duplicates and pick one version to show. Two ways to handle it:
 
 1. **Site is the canonical (recommended for SEO value of the site).** The articles here already declare themselves canonical. Then set the canonical link of each Medium story to the site URL. Medium's "Import a story" tool does this automatically when you import from a URL; for stories that are already published, look for the custom canonical link in the story's advanced / SEO settings (check Medium's current menus). A canonical is a hint, not a command, so search engines can still choose the older Medium page.
 2. **Medium stays canonical.** Change the canonical on the site's article pages to the Medium URL. The site then gains no search traffic from those articles, and works only as a portfolio.
