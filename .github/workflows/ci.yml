@@ -52,16 +52,23 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      # configure-pages reads the Pages settings to report base_path.
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # Same build as Continuous Delivery: plain HTML today, Jekyll once
+      # site/ has a Gemfile. This job never deploys.
+      - name: Build the site
+        uses: ./.github/actions/build-site
+
       - name: Validate HTML
-        run: npx --yes html-validate@11.25.0 site/*.html
+        run: npx --yes html-validate@11.25.0 "_site/**/*.html"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: _site

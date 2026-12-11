@@ -1,0 +1,57 @@
+# Build the website in site/ into _site/, the same way for Continuous
+# Integration and Continuous Delivery.
+# Today site/ holds the plain HTML hello world page, which is copied as-is.
+# Once site/ contains a Jekyll project (detected by site/Gemfile), it is built
+# with the gems from that Gemfile, and the Jekyll baseurl is taken from the
+# Pages settings: "/my_website" on simonerigoni.github.io, "" on a custom
+# domain such as www.simonerigoni.net. This overrides any baseurl set in
+# site/_config.yml.
+name: Build site
+description: Build site/ into _site/, with Jekyll when site/Gemfile exists and as plain HTML otherwise.
+
+runs:
+  using: composite
+  steps:
+    - name: Detect a Jekyll site
+      id: detect
+      shell: bash
+      run: |
+        if [[ -f site/Gemfile ]]; then
+          echo "Jekyll site detected (site/Gemfile exists)."
+          echo "jekyll=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "No site/Gemfile: copying the plain HTML site in site/ as-is."
+          echo "jekyll=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Set up Pages
+      id: pages
+      if: steps.detect.outputs.jekyll == 'true'
+      uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+    - name: Set up Ruby
+      if: steps.detect.outputs.jekyll == 'true'
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      with:
+        ruby-version: "3.3"
+        bundler-cache: true
+        working-directory: site
+
+    - name: Build the Jekyll site
+      if: steps.detect.outputs.jekyll == 'true'
+      shell: bash
+      working-directory: site
+      env:
+        JEKYLL_ENV: production
+        BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      run: |
+        echo "Building with baseurl '${BASE_PATH}'"
+        bundle exec jekyll build --destination ../_site --baseurl "${BASE_PATH}"
+
+    - name: Copy the plain HTML site
+      if: steps.detect.outputs.jekyll == 'false'
+      shell: bash
+      run: |
+        rm -rf _site
+        mkdir -p _site
+        cp -R site/. _site/

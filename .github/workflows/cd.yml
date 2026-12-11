@@ -1,4 +1,6 @@
-# Deploy the static hello world site in site/ to GitHub Pages.
+# Build the website in site/ into _site/ and deploy it to GitHub Pages.
+# The build itself lives in .github/actions/build-site, shared with
+# Continuous Integration: plain HTML today, Jekyll once site/ has a Gemfile.
 name: Continuous Delivery
 
 on:
@@ -25,16 +27,21 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      # configure-pages reads the Pages settings to report base_path.
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Build the site
+        uses: ./.github/actions/build-site
+
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: _site
 
   deploy:
     needs: build
