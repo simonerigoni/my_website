@@ -16,6 +16,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - .gitignore
+  - vendor
 
 # GitHub Pages applies the "primer" theme by default, which copies its own
 # assets/css/style.css into the built site. Disable it: this site uses only css/styles.css.
