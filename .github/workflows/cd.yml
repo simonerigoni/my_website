@@ -1,4 +1,10 @@
-# Deploy the static hello world site in site/ to GitHub Pages.
+# Build the website in site/ and deploy it to GitHub Pages.
+# Today site/ holds the plain HTML hello world page, which is uploaded as-is.
+# Once site/ contains a Jekyll project (detected by site/Gemfile), it is built
+# with the gems from that Gemfile, and the Jekyll baseurl is taken from the
+# Pages settings: "/my_website" on simonerigoni.github.io, "" on a custom
+# domain such as www.simonerigoni.net. This overrides any baseurl set in
+# site/_config.yml.
 name: Continuous Delivery
 
 on:
@@ -25,16 +31,54 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      # configure-pages reads the Pages settings to report base_path.
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Detect a Jekyll site
+        id: detect
+        run: |
+          if [[ -f site/Gemfile ]]; then
+            echo "Jekyll site detected (site/Gemfile exists)."
+            echo "jekyll=true" >> "$GITHUB_OUTPUT"
+            echo "artifact_path=_site" >> "$GITHUB_OUTPUT"
+          else
+            echo "No site/Gemfile: uploading the plain HTML site in site/ as-is."
+            echo "jekyll=false" >> "$GITHUB_OUTPUT"
+            echo "artifact_path=site" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Pages
+        id: pages
+        if: steps.detect.outputs.jekyll == 'true'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Set up Ruby
+        if: steps.detect.outputs.jekyll == 'true'
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: site
+
+      - name: Build the Jekyll site
+        if: steps.detect.outputs.jekyll == 'true'
+        working-directory: site
+        env:
+          JEKYLL_ENV: production
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          echo "Building with baseurl '${BASE_PATH}'"
+          bundle exec jekyll build --destination ../_site --baseurl "${BASE_PATH}"
+
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: ${{ steps.detect.outputs.artifact_path }}
 
   deploy:
     needs: build
