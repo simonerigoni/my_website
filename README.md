@@ -4,7 +4,7 @@
 
 ## Introduction
 
-My personal website, live at [www.simonerigoni.net](https://www.simonerigoni.net/).
+My personal website.
 
 ## Software and libraries
 
