@@ -362,24 +362,25 @@ main { flex: 1; }
 /* Narrow screens: keep the pyramid and the descriptions side by side; only the column widths change. */
 @media (max-width: 48rem) {
   .dikw-row { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); column-gap: 1.25rem; }
-  /* The upper slices are too narrow for their labels here; the bold layer name in each description identifies them. */
-  .dikw-shape span { display: none; }
+  /* Smaller labels with less letter spacing so all four fit inside their slices. */
+  .dikw-shape { letter-spacing: 0.02em; }
+  .dikw-shape span { font-size: 0.72rem; }
+  .dikw-wisdom .dikw-shape span { font-size: 0.66rem; }
 }
 
 @media (max-width: 36rem) {
   .dikw { --dikw-gap: 3px; }
-  .dikw-row { grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); column-gap: 0.8rem; }
   .dikw-shape { min-height: 4.25rem; }
   .dikw-text { font-size: 0.95rem; line-height: 1.45; }
 }
 
-/* Very small phones: one column. The four layers form one pyramid, followed by the four descriptions in the same order. */
-@media (max-width: 24rem) {
+/* Phones: one column. The four layers form one pyramid, followed by the four descriptions in the same order. */
+@media (max-width: 36rem) {
   .dikw { grid-template-columns: 1fr; }
   .dikw-row { display: contents; }
   .dikw-shape { order: 1; width: min(100%, 18rem); justify-self: center; align-self: auto; height: 4.25rem; }
-  /* The top slice is narrow: smaller label with no letter spacing so "Wisdom" fits inside it. */
-  .dikw-wisdom .dikw-shape span { display: block; font-size: 0.66rem; letter-spacing: 0; }
+  /* The top slice is narrow: no letter spacing so "Wisdom" fits inside it. */
+  .dikw-wisdom .dikw-shape span { letter-spacing: 0; }
   .dikw-text { order: 2; }
   .dikw-text { margin: 0; text-align: left; }
   .dikw-data + .dikw-text { margin-top: 1.2rem; }
