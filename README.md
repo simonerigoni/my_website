@@ -6,7 +6,7 @@
 
 My personal website.
 
-## Software and libraries
+## Software and Libraries
 
 The site is built with [Jekyll](https://jekyllrb.com/) 3.10 through the `github-pages` gem, the same engine GitHub Pages uses. Jekyll needs Ruby: the GitHub Actions build uses Ruby 3.3, and the local setup below installs the same version.
 
@@ -78,7 +78,7 @@ In the [TODO.md](TODO.md) file you can find the list of tasks and ongoing activi
 - **v2 (around 2022):** Google Sites on the same domain, left because I wanted more freedom.
 - **v3 (11 Dec 2026):** static Jekyll site in this repository, built by Grok Bot and deployed by GitHub Actions to www.simonerigoni.net.
 
-## Licensing and acknowledgements
+## Licensing and Acknowledgements
 
 Have a look at [LICENSE.md](LICENSE.md).
 
