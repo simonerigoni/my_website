@@ -8,7 +8,10 @@ My personal website.
 
 ## Software and Libraries
 
-The site is built with [Jekyll](https://jekyllrb.com/) 3.10 through the `github-pages` gem, the same engine GitHub Pages uses. Jekyll needs Ruby: the GitHub Actions build uses Ruby 3.3, and the local setup below installs the same version.
+This project uses the following software:
+
+- [Jekyll](https://jekyllrb.com/) 3.10 through the `github-pages` gem, the same engine GitHub Pages uses
+- [Ruby](https://www.ruby-lang.org/) 3.3: needed by Jekyll; the GitHub Actions build uses Ruby 3.3, and the local setup below installs the same version.
 
 ## Local configuration
 
