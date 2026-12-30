@@ -127,7 +127,7 @@ Each article shows its date, Medium's reading time ("N min read"), tags and its 
 Every post ends with the same outro, with the links changed for that post. When all three links are published:
 
 ```html
-<h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="GITHUB">repository</a>, on my Medium you can find the same <a href="MEDIUM">story</a> and on my Blogspot you can find the same <a href="BLOGSPOT">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+<h2>Outro</h2><p>I hope the article was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="GITHUB">repository</a>, on my Medium you can find the same <a href="MEDIUM">story</a> and on my Blogspot you can find the same <a href="BLOGSPOT">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
 ```
 
 - `GITHUB`: the project's public GitHub repository.
@@ -148,7 +148,7 @@ Partial combinations for the middle sentence:
 With no published links:
 
 ```html
-<h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+<h2>Outro</h2><p>I hope the article was interesting and thank you for taking the time to read it. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
 ```
 
 ### Adding a new blog post
