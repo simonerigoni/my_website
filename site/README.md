@@ -12,6 +12,8 @@ This folder is the source of Simone Rigoni's personal professional site. It is a
 | Services (`/services/`) | `services/index.html` | Implementation, consulting and tutoring cards, the "Where I fit" section with a DIKW pyramid drawn in HTML/CSS, how to get started |
 | Blog (`/blog/`) | `blog/index.html` | Cards for the eight on-site articles, then "More on Medium and Blogspot" with articles that are not on this site yet |
 | Contact (`/contact/`) | `contact/index.html` | "Email me" and "Book a call" buttons, availability, profiles split into Professional (including Calendly) and Social |
+| Privacy Policy (`/privacy-policy/`) | `privacy-policy/index.html` | Privacy policy for Simone's Android games |
+| Terms of Service (`/terms-of-service/`) | `terms-of-service/index.html` | Terms of service for Simone's Android games |
 
 ## Structure
 
