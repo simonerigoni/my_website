@@ -124,21 +124,38 @@ Each article shows its date, Medium's reading time ("N min read"), tags and its 
 
 ### Standard outro
 
-Every post ends with the same outro, with the links changed for that post:
+Every post ends with the same outro, with the links changed for that post. When all three links are published:
 
 ```html
 <h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. The code for this project can be found in this GitHub <a href="GITHUB">repository</a>, on my Medium you can find the same <a href="MEDIUM">story</a> and on my Blogspot you can find the same <a href="BLOGSPOT">post</a> in Italian. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
 ```
 
-- `GITHUB`: the project's repository, or the profile <https://github.com/simonerigoni> if there is none.
-- `MEDIUM`: the Medium story, or the profile <https://simone-rigoni01.medium.com/>.
-- `BLOGSPOT`: the Italian Blogspot post, or the blog home <https://simonerigoni01.blogspot.com/> if it is not published.
+- `GITHUB`: the project's public GitHub repository.
+- `MEDIUM`: the published Medium story, in the form `https://medium.com/@simone-rigoni01/<slug>`.
+- `BLOGSPOT`: the published Italian Blogspot post.
+
+Include only real published links from `catalog.yaml` in `simonerigoni/my_projects`, as the repo READMEs do. Omit any missing, draft or scheduled platform rather than falling back to profile URLs. Drop the middle sentence entirely if none are published. When a published link is added to `catalog.yaml`, update the post's outro in the same step. Keep any post-specific disclaimer or co-author credit.
+
+Partial combinations for the middle sentence:
+
+- GitHub + Medium: `The code for this project can be found in this GitHub <a href="GITHUB">repository</a> and on my Medium you can find the same <a href="MEDIUM">story</a>.`
+- GitHub + Blogspot: `The code for this project can be found in this GitHub <a href="GITHUB">repository</a> and on my Blogspot you can find the same <a href="BLOGSPOT">post</a> in Italian.`
+- Medium + Blogspot: `On my Medium you can find the same <a href="MEDIUM">story</a> and on my Blogspot you can find the same <a href="BLOGSPOT">post</a> in Italian.`
+- GitHub only: `The code for this project can be found in this GitHub <a href="GITHUB">repository</a>.`
+- Medium only: `On my Medium you can find the same <a href="MEDIUM">story</a>.`
+- Blogspot only: `On my Blogspot you can find the same <a href="BLOGSPOT">post</a> in Italian.`
+
+With no published links:
+
+```html
+<h2>Outro</h2><p>I hope the story was interesting and thank you for taking the time to read it. Let me know if you have any question and if you like the content that I create feel free to <a href="https://www.buymeacoffee.com/simonerigoni">buy me a coffee</a>.</p>
+```
 
 ### Adding a new blog post
 
 1. Create the post folder `blog/<post-slug>/index.html`, for example by copying an existing post. Set the front matter (`title`, `description`, `canonical`, `og_type: "article"`, `jsonld`, `article_meta`) and write the article: header with breadcrumb, title, subtitle, date, read time and tags, then `<article class="narrow prose">` with the text.
 2. Save the images in `blog/img/<post-slug>-N.png` (or `.jpg`), numbered in Medium order, and reference them as `{{ '/blog/img/<post-slug>-N.png' | relative_url }}` inside `<figure>` with `width`, `height` and `alt`.
-3. End the article with the standard outro above, using the post's links or the profile fallbacks.
+3. End the article with the standard outro above, using only the post's real published links from `catalog.yaml` in `simonerigoni/my_projects`. Omit any missing or unpublished platform instead of falling back to profile URLs, and drop the middle sentence entirely if none are published.
 4. Copy `_includes/article_meta/<existing-slug>.html` to `_includes/article_meta/<post-slug>.html` (published date and tags) and `_includes/jsonld/blog-<existing-slug>.html` to `_includes/jsonld/blog-<post-slug>.html`, update their values, and point the post's front matter at them.
 5. Add the post to the list in `_includes/jsonld/blog.html`.
 6. Add a card to `blog/index.html` in date order (newest first). If the post is one of the three newest, also update "Latest writing" on the home page.
