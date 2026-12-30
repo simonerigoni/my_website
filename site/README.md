@@ -111,13 +111,13 @@ The blog has eight articles that Simone originally published on Medium, republis
 
 | Article | Date | Medium |
 | --- | --- | --- |
-| Let’s draw pixel art on the GitHub contribution graph | 2 December 2026 | <https://simone-rigoni01.medium.com/lets-draw-pixel-art-on-the-github-contribution-graph-10cfe4220128> |
-| Hello World from dbt | 23 November 2026 | <https://simone-rigoni01.medium.com/hello-world-from-dbt-ec4c4315056c> |
-| Let’s use Docker Compose | 28 May 2025 | <https://simone-rigoni01.medium.com/lets-use-docker-compose-9072f320ba3f> |
-| Some Linear Programming with Python and Gurobi | 24 February 2025 | <https://simone-rigoni01.medium.com/some-linear-programming-with-python-and-gurobi-8670753b9097> |
-| Python Azure Durable Function Fan out/fan in pattern | 20 January 2024 | <https://simone-rigoni01.medium.com/python-azure-durable-function-fan-out-fan-in-pattern-5217c3e21869> |
-| Not the usual Python Azure durable function first example | 16 December 2023 | <https://simone-rigoni01.medium.com/not-the-usual-azure-durable-functions-python-first-example-315ce10dab13> |
-| Do You know this Flower? Image Classifier using PyTorch | 6 April 2020 | <https://medium.com/data-science/do-you-know-this-flower-image-classifier-using-pytorch-1d45c3a3df1c> |
+| Let’s draw pixel art on the GitHub contribution graph | 2 December 2026 | <https://medium.com/@simone-rigoni01/lets-draw-pixel-art-on-the-github-contribution-graph-10cfe4220128> |
+| Hello World from dbt | 23 November 2026 | <https://medium.com/@simone-rigoni01/hello-world-from-dbt-ec4c4315056c> |
+| Let’s use Docker Compose | 28 May 2025 | <https://medium.com/@simone-rigoni01/lets-use-docker-compose-9072f320ba3f> |
+| Some Linear Programming with Python and Gurobi | 24 February 2025 | <https://medium.com/@simone-rigoni01/some-linear-programming-with-python-and-gurobi-8670753b9097> |
+| Python Azure Durable Function Fan out/fan in pattern | 20 January 2024 | <https://medium.com/@simone-rigoni01/python-azure-durable-function-fan-out-fan-in-pattern-5217c3e21869> |
+| Not the usual Python Azure durable function first example | 16 December 2023 | <https://medium.com/@simone-rigoni01/not-the-usual-azure-durable-functions-python-first-example-315ce10dab13> |
+| Do You know this Flower? Image Classifier using PyTorch | 6 April 2020 | <https://medium.com/@simone-rigoni01/do-you-know-this-flower-image-classifier-using-pytorch-1d45c3a3df1c> |
 | Finding Donors for CharityML Project | 18 January 2020 | <https://medium.com/@simone-rigoni01/finding-donors-for-charityml-project-e0f4a59dcea0> |
 
 Each article shows its date, Medium's reading time ("N min read"), tags and its outro. There is no "Also published on" box any more; the links to Medium and Blogspot are in the outro. The images are stored locally in `blog/img/` as `<post-slug>-N`, numbered in the order they appear in the Medium article, including the diagrams of the two Azure Durable Functions articles that come from Microsoft Learn on Medium. Embedded YouTube players became plain links, so the pages make no third-party requests. The dbt and GitHub pixel-art posts end with "Co-Authored by: Grok Bot", as on Medium.
